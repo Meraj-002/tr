@@ -51,7 +51,7 @@ export default function Home() {
         className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage: "url('/images/bg.jpeg')",
-          filter: "blur(3.4px)",
+          filter: "blur(3px)",
         }}
       ></div>
 
