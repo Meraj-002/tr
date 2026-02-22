@@ -1,65 +1,188 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from "react";
 
 export default function Home() {
+
+  // ⭐ THEME COLOR (change here anytime)
+  const themeColor = "#0061E1";
+
+  const [amount, setAmount] = useState("");
+  const [showQR, setShowQR] = useState(false);
+
+  // Handle browser/mobile back button
+  useEffect(() => {
+    const handleBack = () => {
+      setShowQR(false);
+    };
+
+    if (showQR) {
+      window.history.pushState({ qr: true }, "");
+      window.addEventListener("popstate", handleBack);
+    }
+
+    return () => {
+      window.removeEventListener("popstate", handleBack);
+    };
+  }, [showQR]);
+
+  const upiId = "meraj666@ptaxis";
+
+  const amounts = ["100","200","300","500","1000","1100","1500","3000","5000"];
+
+  const copyUPI = () => {
+    navigator.clipboard.writeText(upiId);
+    alert("UPI ID copied");
+  };
+
+  const downloadQR = () => {
+    const link = document.createElement("a");
+    link.href = "/images/qr.jpeg";
+    link.download = "upi-qr.jpeg";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden">
+
+      {/* Background */}
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{
+          backgroundImage: "url('/images/bg.jpeg')",
+          filter: "blur(3.4px)",
+        }}
+      ></div>
+
+      <div className="absolute inset-0 bg-black/30"></div>
+
+      {/* Card */}
+      <div className="relative w-full max-w-md bg-white/60 backdrop-blur-lg rounded-3xl p-6 shadow-xl border border-white/40">
+
+        {/* Back Button */}
+        {showQR && (
+          <button
+            onClick={() => setShowQR(false)}
+            className="absolute top-4 left-4 text-xl font-bold"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            ←
+          </button>
+        )}
+
+        {!showQR ? (
+          <>
+            <h2 className="text-xl font-semibold mb-5">
+              💰 Deposit Amount
+            </h2>
+
+            {/* Amount Buttons */}
+            <div className="grid grid-cols-3 gap-3">
+              {amounts.map((item, index) => (
+                <button
+                  key={index}
+                  onClick={() => setAmount(item)}
+                  className="border rounded-xl py-3 font-semibold active:scale-95 transition"
+                  style={{ color: themeColor }}
+                >
+                  ₹ {item >= 1000 ? item / 1000 + "K" : item}
+                </button>
+              ))}
+            </div>
+
+            {/* Input */}
+            <div className="mt-6 flex items-center bg-gray-100 rounded-2xl px-4 py-3">
+              <span
+                style={{ color: themeColor }}
+                className="text-xl mr-2"
+              >
+                ₹
+              </span>
+
+              <input
+                type="number"
+                placeholder="Enter Amount"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="bg-transparent outline-none w-full"
+              />
+            </div>
+
+            {/* Add Money */}
+            <button
+              onClick={() => {
+                if (!amount) {
+                  alert("Please select amount");
+                  return;
+                }
+                setShowQR(true);
+              }}
+              className="w-full mt-6 text-white py-3 rounded-full font-semibold shadow-lg active:scale-95 transition"
+              style={{ backgroundColor: themeColor }}
+            >
+              Add Money
+            </button>
+          </>
+        ) : (
+          <>
+            {/* QR Screen */}
+            <h2 className="text-xl font-semibold text-center mb-4">
+              Scan & Pay
+            </h2>
+
+            {/* QR Image */}
+            <img
+              src="/images/qr.jpeg"
+              alt="QR Code"
+              className="w-56 mx-auto rounded-xl"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+            {/* Download QR */}
+            <button
+              onClick={downloadQR}
+              className="mt-4 mx-auto block px-5 py-2 rounded-full border font-medium active:scale-95 transition"
+              style={{
+                color: themeColor,
+                borderColor: themeColor,
+              }}
+            >
+              Download QR
+            </button>
+
+            {/* UPI ID */}
+            <div className="mt-5 text-center">
+              <p className="font-semibold">{upiId}</p>
+
+              <button
+                onClick={copyUPI}
+                className="mt-2 px-4 py-2 rounded-full border"
+                style={{
+                  color: themeColor,
+                  borderColor: themeColor,
+                }}
+              >
+                Copy UPI ID
+              </button>
+            </div>
+
+            {/* Note */}
+            <p className="text-center text-sm text-gray-700 mt-5">
+              Pay on this UPI ID or QR code and click on submit button.
+            </p>
+
+            {/* Submit Button */}
+            <button
+              onClick={() =>
+                alert("Please pay on this QR code or UPI ID")
+              }
+              className="w-full mt-6 text-white py-3 rounded-full font-semibold shadow-lg active:scale-95 transition"
+              style={{ backgroundColor: themeColor }}
+            >
+              Submit
+            </button>
+          </>
+        )}
+      </div>
+    </main>
   );
 }
